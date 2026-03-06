@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applausometro - Festa di Carnevale</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFD166;
+            --dark: #2D3047;
+            --light: #F7FFF7;
+            --purple: #9D4EDD;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            color: white;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 30px;
+            background-color: rgba(45, 48, 71, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 3px solid var(--accent);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            color: var(--accent);
+            text-shadow: 3px 3px 0 var(--purple);
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--light);
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: rgba(45, 48, 71, 0.9);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--secondary);
+        }
+
+        .panel-title {
+            font-size: 1.8rem;
+            color: var(--accent);
+            margin-bottom: 20px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--purple);
+        }
+
+        /* Pannello votazione */
+        .vote-panel {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .current-participant {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .participant-name {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .participant-number {
+            font-size: 1.2rem;
+            color: var(--secondary);
+            background-color: rgba(157, 78, 221, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        /* Meter */
+        .meter-container {
+            margin: 30px 0;
+        }
+
+        .meter {
+            height: 60px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 15px;
+            border: 3px solid var(--dark);
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--secondary), var(--accent), var(--primary));
+            border-radius: 30px;
+            transition: width 0.1s linear;
+            position: relative;
+        }
+
+        .meter-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            border-radius: 30px;
+        }
+
+        .meter-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1rem;
+            color: var(--light);
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--accent);
+            text-shadow: 2px 2px 0 var(--purple);
+            margin: 20px 0;
+        }
+
+        .score-label {
+            font-size: 1.2rem;
+            color: var(--secondary);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        /* Controlli */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-width: 200px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), #2A9D8F);
+            color: white;
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(78, 205, 196, 0.6);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #FF4757, #FF3838);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 71, 87, 0.6);
+        }
+
+        .btn-danger-alt {
+            background: linear-gradient(135deg, #D63031, #B71540);
+            color: white;
+            box-shadow: 0 5px 15px rgba(183, 21, 64, 0.4);
+        }
+
+        .btn-danger-alt:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(183, 21, 64, 0.6);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .btn-icon {
+            font-size: 1.5rem;
+        }
+
+        .timer {
+            font-size: 3rem;
+            text-align: center;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 20px 0;
+            text-shadow: 2px 2px 0 var(--purple);
+        }
+
+        /* Pannello partecipanti */
+        .participants-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .participant-item {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--secondary);
+            transition: all 0.3s ease;
+        }
+
+        .participant-item.current {
+            background-color: rgba(255, 209, 102, 0.2);
+            border-left: 5px solid var(--accent);
+            transform: scale(1.02);
+        }
+
+        .participant-item.winner {
+            background-color: rgba(157, 78, 221, 0.3);
+            border-left: 5px solid var(--purple);
+        }
+
+        .participant-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .participant-name-list {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .participant-score {
+            font-size: 1.5rem;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        /* Classifica */
+        .leaderboard {
+            margin-top: 40px;
+            padding: 20px;
+            background-color: rgba(45, 48, 71, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--purple);
+        }
+
+        .leaderboard-title {
+            font-size: 2rem;
+            color: var(--accent);
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0 var(--purple);
+        }
+
+        .podium {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin: 30px 0;
+            gap: 20px;
+        }
+
+        .podium-item {
+            background: linear-gradient(135deg, var(--accent), #FFB347);
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            text-align: center;
+            width: 150px;
+            position: relative;
+        }
+
+        .podium-item.first {
+            height: 180px;
+            background: linear-gradient(135deg, #FFD700, #FFB347);
+            order: 2;
+        }
+
+        .podium-item.second {
+            height: 150px;
+            background: linear-gradient(135deg, #C0C0C0, #A0A0A0);
+            order: 1;
+        }
+
+        .podium-item.third {
+            height: 120px;
+            background: linear-gradient(135deg, #CD7F32, #A0522D);
+            order: 3;
+        }
+
+        .podium-rank {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--dark);
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .podium-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--dark);
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            padding: 0 10px;
+        }
+
+        .podium-score {
+            font-size: 1.8rem;
+            color: var(--dark);
+            font-weight: bold;
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Messaggi */
+        .message {
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .message.success {
+            background-color: rgba(78, 205, 196, 0.3);
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+            display: block;
+        }
+
+        .message.error {
+            background-color: rgba(255, 107, 107, 0.3);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            display: block;
+        }
+
+        /* Microfono */
+        .microphone-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .mic-icon {
+            font-size: 1.5rem;
+        }
+
+        .mic-on {
+            color: var(--secondary);
+        }
+
+        .mic-off {
+            color: var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        /* Animazioni */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 15px;
+            height: 15px;
+            background-color: var(--accent);
+            top: -20px;
+            opacity: 0;
+            z-index: 1000;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-mask"></i> APPLAUSOMETRO</h1>
+            <h2>Festa di Carnevale in Maschera</h2>
+            <p class="subtitle">Misura il livello di applausi per ogni costume e scopri il vincitore della serata! Ogni partecipante avrà 15 secondi per ricevere gli applausi del pubblico.</p>
+        </header>
+
+        <div class="message success" id="successMessage">
+            <i class="fas fa-check-circle"></i> Punteggio salvato con successo!
+        </div>
+
+        <div class="message error" id="errorMessage">
+            <i class="fas fa-exclamation-circle"></i> Errore: impossibile accedere al microfono. Controlla i permessi.
+        </div>
+
+        <div class="app-container">
+            <!-- Pannello di votazione -->
+            <div class="panel vote-panel">
+                <h3 class="panel-title"><i class="fas fa-vote-yea"></i> VOTAZIONE IN CORSO</h3>
+                
+                <div class="current-participant">
+                    <div class="participant-number">PARTECIPANTE <span id="currentNumber">1</span>/<span id="totalParticipants">5</span></div>
+                    <div class="participant-name" id="currentParticipantName">Arlecchino</div>
+                </div>
+
+                <div class="timer" id="timer">15</div>
+
+                <div class="meter-container">
+                    <div class="score-label">LIVELLO APPLAUSI</div>
+                    <div class="meter">
+                        <div class="meter-fill" id="meterFill"></div>
+                    </div>
+                    <div class="meter-labels">
+                        <span>Basso</span>
+                        <span>Medio</span>
+                        <span>Alto</span>
+                    </div>
+                </div>
+
+                <div class="score-display" id="currentScore">0</div>
+                <div class="score-label">PUNTEGGIO ATTUALE</div>
+
+                <div class="microphone-status">
+                    <i class="fas fa-microphone mic-icon" id="micIcon"></i>
+                    <span id="micStatus">Microfono: Attivando...</span>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" id="startBtn">
+                        <i class="fas fa-play btn-icon"></i> AVVIA VOTAZIONE
+                    </button>
+                    <button class="btn btn-secondary" id="nextBtn" disabled>
+                        <i class="fas fa-forward btn-icon"></i> SALVA & PROSSIMO
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pannello partecipanti -->
+            <div class="panel">
+                <h3 class="panel-title"><i class="fas fa-users"></i> PARTECIPANTI</h3>
+                
+                <div class="participants-list" id="participantsList">
+                    <!-- I partecipanti verranno aggiunti qui dinamicamente -->
+                    <div class="participant-item current">
+                        <div class="participant-info">
+                            <div class="participant-name-list">Arlecchino</div>
+                            <div>In attesa di votazione</div>
+                        </div>
+                        <div class="participant-score">-</div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" id="addParticipantBtn">
+                        <i class="fas fa-plus btn-icon"></i> AGGIUNGI PARTECIPANTE
+                    </button>
+                    <button class="btn btn-danger" id="removeParticipantBtn">
+                        <i class="fas fa-trash btn-icon"></i> ELIMINA ULTIMO
+                    </button>
+                    <button class="btn btn-danger-alt" id="removeAllBtn">
+                        <i class="fas fa-trash-alt btn-icon"></i> ELIMINA TUTTI
+                    </button>
+                    <button class="btn btn-primary" id="showLeaderboardBtn">
+                        <i class="fas fa-trophy btn-icon"></i> CLASSIFICA FINALE
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Classifica -->
+        <div class="leaderboard" id="leaderboard" style="display: none;">
+            <h3 class="leaderboard-title"><i class="fas fa-crown"></i> PODIO VINCITORI</h3>
+            
+            <div class="podium" id="podium">
+                <div class="podium-item first">
+                    <div class="podium-rank">1°</div>
+                    <div class="podium-name" id="firstPlace">-</div>
+                    <div class="podium-score" id="firstScore">0</div>
+                </div>
+                <div class="podium-item second">
+                    <div class="podium-rank">2°</div>
+                    <div class="podium-name" id="secondPlace">-</div>
+                    <div class="podium-score" id="secondScore">0</div>
+                </div>
+                <div class="podium-item third">
+                    <div class="podium-rank">3°</div>
+                    <div class="podium-name" id="thirdPlace">-</div>
+                    <div class="podium-score" id="thirdScore">0</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" id="backToVotingBtn">
+                    <i class="fas fa-arrow-left btn-icon"></i> TORNA ALLA VOTAZIONE
+                </button>
+                <button class="btn btn-secondary" id="resetBtn">
+                    <i class="fas fa-redo btn-icon"></i> RESETTA TUTTO
+                </button>
+            </div>
+        </div>
+
+        <footer>
+            <p>Applausometro per Festa di Carnevale | Creato con <i class="fas fa-heart" style="color: #FF6B6B;"></i> per una serata indimenticabile</p>
+            <p>Istruzioni: 1. Aggiungi i partecipanti 2. Clicca "Avvia votazione" per ogni costume 3. Salva il punteggio e vai al prossimo 4. Alla fine visualizza la classifica!</p>
+        </footer>
+    </div>
+
+    <script>
+        // Variabili globali
+        let participants = [
+            { id: 1, name: "Arlecchino", score: 0, voted: false },
+            { id: 2, name: "Colombina", score: 0, voted: false },
+            { id: 3, name: "Pulcinella", score: 0, voted: false },
+            { id: 4, name: "Pantalone", score: 0, voted: false },
+            { id: 5, name: "Balanzone", score: 0, voted: false }
+        ];
+        
+        let currentParticipantIndex = 0;
+        let isVoting = false;
+        let timerInterval;
+        let timeLeft = 15;
+        let audioContext;
+        let analyser;
+        let microphone;
+        let audioStream;
+        let currentVolume = 0;
+        let maxVolume = 0;
+        let totalVolume = 0;
+        let volumeReadings = 0;
+
+        // Elementi DOM
+        const currentParticipantName = document.getElementById('currentParticipantName');
+        const currentNumber = document.getElementById('currentNumber');
+        const totalParticipants = document.getElementById('totalParticipants');
+        const timer = document.getElementById('timer');
+        const meterFill = document.getElementById('meterFill');
+        const currentScore = document.getElementById('currentScore');
+        const startBtn = document.getElementById('startBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const participantsList = document.getElementById('participantsList');
+        const addParticipantBtn = document.getElementById('addParticipantBtn');
+        const removeParticipantBtn = document.getElementById('removeParticipantBtn');
+        const removeAllBtn = document.getElementById('removeAllBtn');
+        const showLeaderboardBtn = document.getElementById('showLeaderboardBtn');
+        const leaderboard = document.getElementById('leaderboard');
+        const backToVotingBtn = document.getElementById('backToVotingBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const micIcon = document.getElementById('micIcon');
+        const micStatus = document.getElementById('micStatus');
+        const successMessage = document.getElementById('successMessage');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Elementi del podio
+        const firstPlace = document.getElementById('firstPlace');
+        const secondPlace = document.getElementById('secondPlace');
+        const thirdPlace = document.getElementById('thirdPlace');
+        const firstScore = document.getElementById('firstScore');
+        const secondScore = document.getElementById('secondScore');
+        const thirdScore = document.getElementById('thirdScore');
+
+        // Inizializzazione
+        function init() {
+            updateParticipantsList();
+            updateCurrentParticipant();
+            setupMicrophone();
+            
+            // Aggiorna il numero totale di partecipanti
+            totalParticipants.textContent = participants.length;
+            
+            // Event listeners
+            startBtn.addEventListener('click', startVoting);
+            nextBtn.addEventListener('click', saveScoreAndNext);
+            addParticipantBtn.addEventListener('click', addNewParticipant);
+            removeParticipantBtn.addEventListener('click', removeLastParticipant);
+            removeAllBtn.addEventListener('click', removeAllParticipants);
+            showLeaderboardBtn.addEventListener('click', showLeaderboard);
+            backToVotingBtn.addEventListener('click', hideLeaderboard);
+            resetBtn.addEventListener('click', resetAll);
+        }
+
+        // Configura il microfono
+        async function setupMicrophone() {
+            try {
+                // Richiedi l'accesso al microfono
+                audioStream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false
+                    } 
+                });
+                
+                // Crea il contesto audio
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                microphone = audioContext.createMediaStreamSource(audioStream);
+                
+                // Collega il microfono all'analizzatore
+                microphone.connect(analyser);
+                analyser.fftSize = 256;
+                
+                // Aggiorna lo stato del microfono
+                micIcon.className = "fas fa-microphone mic-icon mic-on";
+                micStatus.textContent = "Microfono: Attivo";
+                startBtn.disabled = false;
+                
+                console.log("Microfono configurato con successo");
+            } catch (error) {
+                console.error("Errore nell'accesso al microfono:", error);
+                micIcon.className = "fas fa-microphone-slash mic-icon mic-off";
+                micStatus.textContent = "Microfono: Non disponibile";
+                startBtn.disabled = true;
+                
+                // Mostra messaggio di errore
+                errorMessage.style.display = "block";
+                setTimeout(() => {
+                    errorMessage.style.display = "none";
+                }, 5000);
+            }
+        }
+
+        // Avvia la votazione per il partecipante corrente
+        function startVoting() {
+            if (isVoting) return;
+            
+            // Controlla se il microfono è disponibile
+            if (!audioStream) {
+                alert("Microfono non disponibile. Controlla i permessi e riprova.");
+                return;
+            }
+            
+            isVoting = true;
+            timeLeft = 15;
+            currentVolume = 0;
+            maxVolume = 0;
+            totalVolume = 0;
+            volumeReadings = 0;
+            
+            // Aggiorna l'interfaccia
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<i class="fas fa-microphone btn-icon"></i> VOTAZIONE IN CORSO...';
+            startBtn.classList.add('pulse');
+            nextBtn.disabled = true;
+            
+            // Aggiorna il timer
+            timer.textContent = timeLeft;
+            timer.classList.add('pulse');
+            
+            // Avvia il conteggio del timer
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            // Avvia la lettura del volume
+            readVolume();
+        }
+
+        // Legge il volume dal microfono
+        function readVolume() {
+            if (!isVoting || !analyser) return;
+            
+            // Crea un array per i dati audio
+            const dataArray = new Uint8Array(analyser.frequencyBinCount);
+            
+            // Funzione ricorsiva per leggere continuamente il volume
+            function analyzeVolume() {
+                if (!isVoting) return;
+                
+                // Ottieni i dati di frequenza
+                analyser.getByteFrequencyData(dataArray);
+                
+                // Calcola il volume medio
+                let sum = 0;
+                for (let i = 0; i < dataArray.length; i++) {
+                    sum += dataArray[i];
+                }
+                
+                // Volume in scala 0-100
+                const average = sum / dataArray.length;
+                currentVolume = Math.min(100, Math.max(0, average));
+                
+                // Aggiorna le statistiche
+                maxVolume = Math.max(maxVolume, currentVolume);
+                totalVolume += currentVolume;
+                volumeReadings++;
+                
+                // Aggiorna l'interfaccia
+                updateMeter();
+                
+                // Continua la lettura
+                requestAnimationFrame(analyzeVolume);
+            }
+            
+            // Avvia l'analisi
+            analyzeVolume();
+        }
+
+        // Aggiorna il timer
+        function updateTimer() {
+            timeLeft--;
+            timer.textContent = timeLeft;
+            
+            // Se il tempo è scaduto
+            if (timeLeft <= 0) {
+                endVoting();
+            }
+        }
+
+        // Termina la votazione
+        function endVoting() {
+            clearInterval(timerInterval);
+            isVoting = false;
+            
+            // Calcola il punteggio finale (media + picco massimo)
+            const averageVolume = volumeReadings > 0 ? totalVolume / volumeReadings : 0;
+            const finalScore = Math.round((averageVolume * 0.7) + (maxVolume * 0.3));
+            
+            // Aggiorna il punteggio del partecipante corrente
+            participants[currentParticipantIndex].score = finalScore;
+            participants[currentParticipantIndex].voted = true;
+            
+            // Aggiorna l'interfaccia
+            currentScore.textContent = finalScore;
+            timer.textContent = "TEMPO SCADUTO!";
+            timer.classList.remove('pulse');
+            
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<i class="fas fa-check btn-icon"></i> VOTAZIONE COMPLETATA';
+            startBtn.classList.remove('pulse');
+            nextBtn.disabled = false;
+            
+            // Aggiorna la lista partecipanti
+            updateParticipantsList();
+            
+            // Mostra messaggio di successo
+            successMessage.style.display = "block";
+            setTimeout(() => {
+                successMessage.style.display = "none";
+            }, 3000);
+            
+            // Crea effetti di conferma
+            createConfetti();
+        }
+
+        // Aggiorna la barra del volume
+        function updateMeter() {
+            meterFill.style.width = `${currentVolume}%`;
+            
+            // Cambia colore in base al volume
+            if (currentVolume < 30) {
+                meterFill.style.background = "linear-gradient(90deg, #4ECDC4, #2A9D8F)";
+            } else if (currentVolume < 70) {
+                meterFill.style.background = "linear-gradient(90deg, #FFD166, #FFB347)";
+            } else {
+                meterFill.style.background = "linear-gradient(90deg, #FF6B6B, #FF4757)";
+            }
+        }
+
+        // Salva il punteggio e passa al prossimo partecipante
+        function saveScoreAndNext() {
+            // Passa al prossimo partecipante
+            currentParticipantIndex++;
+            
+            // Se tutti hanno votato, mostra la classifica
+            if (currentParticipantIndex >= participants.length) {
+                showLeaderboard();
+                return;
+            }
+            
+            // Altrimenti, aggiorna per il prossimo partecipante
+            updateCurrentParticipant();
+            
+            // Resetta l'interfaccia di votazione
+            resetVotingUI();
+        }
+
+        // Aggiorna il partecipante corrente
+        function updateCurrentParticipant() {
+            // Se non ci sono partecipanti
+            if (participants.length === 0) {
+                currentParticipantName.textContent = "Nessun partecipante";
+                currentNumber.textContent = "0";
+                currentScore.textContent = "0";
+                return;
+            }
+            
+            const participant = participants[currentParticipantIndex];
+            currentParticipantName.textContent = participant.name;
+            currentNumber.textContent = participant.id;
+            currentScore.textContent = participant.score > 0 ? participant.score : "0";
+            
+            // Aggiorna la lista partecipanti
+            updateParticipantsList();
+        }
+
+        // Resetta l'interfaccia di votazione
+        function resetVotingUI() {
+            isVoting = false;
+            timeLeft = 15;
+            currentVolume = 0;
+            
+            clearInterval(timerInterval);
+            
+            // Aggiorna l'interfaccia
+            timer.textContent = timeLeft;
+            timer.classList.remove('pulse');
+            meterFill.style.width = "0%";
+            
+            startBtn.disabled = false;
+            startBtn.innerHTML = '<i class="fas fa-play btn-icon"></i> AVVIA VOTAZIONE';
+            nextBtn.disabled = true;
+        }
+
+        // Aggiorna la lista dei partecipanti
+        function updateParticipantsList() {
+            participantsList.innerHTML = "";
+            
+            // Se non ci sono partecipanti, mostra un messaggio
+            if (participants.length === 0) {
+                participantsList.innerHTML = `
+                    <div class="participant-item" style="text-align: center; padding: 30px;">
+                        <div class="participant-info">
+                            <div class="participant-name-list" style="font-size: 1.5rem; color: var(--accent);">
+                                <i class="fas fa-users-slash" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>
+                                Nessun partecipante
+                            </div>
+                            <div style="margin-top: 10px; color: var(--secondary);">
+                                Clicca su "Aggiungi Partecipante" per iniziare
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            participants.forEach((participant, index) => {
+                const participantItem = document.createElement('div');
+                participantItem.className = "participant-item";
+                
+                // Evidenzia il partecipante corrente
+                if (index === currentParticipantIndex) {
+                    participantItem.classList.add('current');
+                }
+                
+                // Evidenzia i vincitori
+                if (participant.score >= 80) {
+                    participantItem.classList.add('winner');
+                }
+                
+                participantItem.innerHTML = `
+                    <div class="participant-info">
+                        <div class="participant-name-list">${participant.name}</div>
+                        <div>${participant.voted ? "Già votato" : "In attesa"}</div>
+                    </div>
+                    <div class="participant-score">${participant.voted ? participant.score : "-"}</div>
+                `;
+                
+                participantsList.appendChild(participantItem);
+            });
+        }
+
+        // Aggiunge un nuovo partecipante
+        function addNewParticipant() {
+            const name = prompt("Inserisci il nome del nuovo partecipante:");
+            
+            if (name && name.trim() !== "") {
+                const newId = participants.length + 1;
+                participants.push({
+                    id: newId,
+                    name: name.trim(),
+                    score: 0,
+                    voted: false
+                });
+                
+                // Aggiorna l'interfaccia
+                updateParticipantsList();
+                totalParticipants.textContent = participants.length;
+                
+                // Se è il primo partecipante, impostalo come corrente
+                if (participants.length === 1) {
+                    currentParticipantIndex = 0;
+                    updateCurrentParticipant();
+                }
+            }
+        }
+
+        // Elimina l'ultimo partecipante aggiunto
+        function removeLastParticipant() {
+            // Se non ci sono partecipanti, mostra un messaggio
+            if (participants.length === 0) {
+                alert("Non ci sono partecipanti da eliminare!");
+                return;
+            }
+            
+            // Prendi l'ultimo partecipante
+            const lastParticipant = participants[participants.length - 1];
+            
+            // Se è l'unico partecipante
+            if (participants.length === 1) {
+                alert("Non puoi eliminare l'ultimo partecipante rimasto!");
+                return;
+            }
+            
+            // Chiedi conferma
+            if (!confirm(`Sei sicuro di voler eliminare l'ultimo partecipante aggiunto?\n\n"${lastParticipant.name}"`)) {
+                return;
+            }
+            
+            // Rimuovi l'ultimo partecipante
+            participants.pop();
+            
+            // Se il partecipante corrente è quello che abbiamo appena eliminato, 
+            // torna al partecipante precedente
+            if (currentParticipantIndex >= participants.length) {
+                currentParticipantIndex = Math.max(0, participants.length - 1);
+            }
+            
+            // Aggiorna l'interfaccia
+            updateParticipantsList();
+            updateCurrentParticipant();
+            totalParticipants.textContent = participants.length;
+            
+            // Mostra conferma
+            alert(`Partecipante "${lastParticipant.name}" eliminato con successo!`);
+            
+            // Se non ci sono più partecipanti, mostra un messaggio
+            if (participants.length === 0) {
+                alert("La lista partecipanti è ora vuota. Aggiungi nuovi partecipanti per iniziare!");
+                currentParticipantName.textContent = "Nessun partecipante";
+                currentNumber.textContent = "0";
+            }
+        }
+
+        // Elimina tutti i partecipanti
+        function removeAllParticipants() {
+            // Se non ci sono partecipanti, mostra un messaggio
+            if (participants.length === 0) {
+                alert("Non ci sono partecipanti da eliminare!");
+                return;
+            }
+            
+            // Salva il numero di partecipanti prima di eliminarli
+            const totalCount = participants.length;
+            const votedCount = participants.filter(p => p.voted).length;
+            
+            // Chiedi conferma con informazioni dettagliate
+            let confirmMessage = `Sei sicuro di voler eliminare TUTTI i ${totalCount} partecipanti?\n\n`;
+            
+            if (votedCount > 0) {
+                confirmMessage += `⚠️ ATTENZIONE: ${votedCount} partecipanti hanno già un punteggio che verrà perso!\n\n`;
+            }
+            
+            confirmMessage += "Questa azione non può essere annullata!";
+            
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+            
+            // Resetta completamente l'array dei partecipanti
+            participants = [];
+            currentParticipantIndex = 0;
+            
+            // Aggiorna l'interfaccia
+            updateParticipantsList();
+            updateCurrentParticipant();
+            totalParticipants.textContent = "0";
+            
+            // Resetta completamente il pannello di votazione
+            resetVotingUI();
+            
+            // Aggiorna il testo del partecipante corrente
+            currentParticipantName.textContent = "Nessun partecipante";
+            currentNumber.textContent = "0";
+            currentScore.textContent = "0";
+            
+            // Mostra conferma
+            alert(`Tutti i ${totalCount} partecipanti sono stati eliminati!`);
+        }
+
+        // Mostra la classifica finale
+        function showLeaderboard() {
+            // Ordina i partecipanti per punteggio
+            const sortedParticipants = [...participants].sort((a, b) => b.score - a.score);
+            
+            // Aggiorna il podio
+            if (sortedParticipants.length > 0) {
+                firstPlace.textContent = sortedParticipants[0].name || "-";
+                firstScore.textContent = sortedParticipants[0].score || "0";
+            }
+            
+            if (sortedParticipants.length > 1) {
+                secondPlace.textContent = sortedParticipants[1].name || "-";
+                secondScore.textContent = sortedParticipants[1].score || "0";
+            }
+            
+            if (sortedParticipants.length > 2) {
+                thirdPlace.textContent = sortedParticipants[2].name || "-";
+                thirdScore.textContent = sortedParticipants[2].score || "0";
+            }
+            
+            // Nasconde il pannello principale e mostra la classifica
+            document.querySelector('.app-container').style.display = "none";
+            leaderboard.style.display = "block";
+            
+            // Crea effetti di confetti per i vincitori
+            createConfetti();
+        }
+
+        // Nasconde la classifica e torna alla votazione
+        function hideLeaderboard() {
+            leaderboard.style.display = "none";
+            document.querySelector('.app-container').style.display = "grid";
+        }
+
+        // Resetta tutto
+        function resetAll() {
+            if (confirm("Sei sicuro di voler resettare tutto? Tutti i punteggi andranno persi.")) {
+                // Resetta i partecipanti
+                participants = participants.map(p => ({
+                    ...p,
+                    score: 0,
+                    voted: false
+                }));
+                
+                // Resetta l'indice corrente
+                currentParticipantIndex = 0;
+                
+                // Aggiorna l'interfaccia
+                updateCurrentParticipant();
+                resetVotingUI();
+                updateParticipantsList();
+                
+                // Torna alla votazione
+                hideLeaderboard();
+            }
+        }
+
+        // Crea effetti confetti
+        function createConfetti() {
+            const colors = ['#FF6B6B', '#4ECDC4', '#FFD166', '#9D4EDD', '#2D3047'];
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.width = Math.random() * 20 + 5 + 'px';
+                confetti.style.height = Math.random() * 20 + 5 + 'px';
+                confetti.style.opacity = '1';
+                
+                document.body.appendChild(confetti);
+                
+                // Animazione
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(${window.innerHeight}px) rotate(${Math.random() * 720 - 360}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 3000 + 2000,
+                    easing: 'cubic-bezier(0.215, 0.610, 0.355, 1)'
+                });
+                
+                // Rimuovi l'elemento dopo l'animazione
+                animation.onfinish = () => {
+                    confetti.remove();
+                };
+            }
+        }
+
+        // Inizializza l'app quando la pagina è caricata
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
